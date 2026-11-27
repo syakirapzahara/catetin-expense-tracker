@@ -1,0 +1,24 @@
+# Node
+node_modules/
+dist/
+*.log
+
+# Env
+.env
+.env.*
+
+# Editor
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Flutter (later)
+mobile/build/
+mobile/.dart_tool/
+
+# .NET (if backend uses it later)
+backend/bin/
+backend/obj/

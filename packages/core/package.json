@@ -1,0 +1,16 @@
+{
+  "name": "@spendsense/core",
+  "version": "0.1.0",
+  "description": "Pure domain logic for SpendSense: transfer matching, categorizer, subscription detection.",
+  "type": "module",
+  "main": "src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
+}
