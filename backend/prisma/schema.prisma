@@ -1,0 +1,117 @@
+// Catetin backend — Prisma schema (PostgreSQL).
+//
+// The server is the source of truth for multi-device sync and backup. The phone
+// stays usable offline; it pushes/pulls deltas to these tables. Money data lives
+// behind auth and belongs to exactly one user.
+//
+// Mirrors the core domain (packages/core): Transaction, Account, Category, Rule,
+// Subscription — plus User and sync bookkeeping (version, updatedAt, deleted).
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  createdAt    DateTime       @default(now())
+
+  accounts      Account[]
+  categories    Category[]
+  transactions  Transaction[]
+  rules         CategoryRule[]
+  subscriptions Subscription[]
+}
+
+model Account {
+  id          String        @id @default(uuid())
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name        String        // "BCA", "GoPay", "OVO", "Cash"
+  type        String        // bank | ewallet | cash
+  isOwnWallet Boolean       @default(true)
+
+  transactions Transaction[]
+
+  @@index([userId])
+}
+
+model Category {
+  id        String        @id @default(uuid())
+  userId    String
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  key       String        // "food", "transport", ... matches CategoryKey in core
+  label     String
+  icon      String?
+  color     String?
+  isDefault Boolean       @default(false)
+
+  transactions Transaction[]
+
+  @@unique([userId, key])
+}
+
+model Transaction {
+  id              String    @id @default(uuid()) // UUID created on the phone (no collisions)
+  userId          String
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accountId       String
+  account         Account   @relation(fields: [accountId], references: [id])
+  categoryId      String?
+  category        Category? @relation(fields: [categoryId], references: [id])
+
+  amount          Int       // smallest currency unit (rupiah), positive
+  currency        String    @default("IDR")
+  direction       String    // in | out
+  type            String    // expense | income | transfer
+  merchantRaw     String
+  note            String?
+  occurredAt      DateTime
+  source          String    @default("notification") // notification | manual | email
+  confidence      Float     @default(0.5)
+  needsReview     Boolean   @default(false)
+  transferGroupId String?   // links the two sides of a matched transfer
+
+  // --- sync bookkeeping ---
+  version   Int      @default(1)
+  deleted   Boolean  @default(false) // tombstone (soft delete) so deletes sync
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, occurredAt])
+  @@index([userId, updatedAt]) // delta sync: "rows changed since last sync"
+}
+
+model CategoryRule {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keyword   String
+  category  String   // CategoryKey
+  hits      Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, keyword])
+}
+
+model Subscription {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  merchant    String
+  amount      Int
+  period      String   // weekly | monthly | quarterly | yearly | variable-bill
+  periodDays  Int
+  nextDue     DateTime
+  lastSeen    DateTime
+  occurrences Int
+  confidence  Float
+  updatedAt   DateTime @updatedAt
+
+  @@unique([userId, merchant])
+}
