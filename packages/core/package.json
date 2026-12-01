@@ -1,15 +1,21 @@
 {
-  "name": "@spendsense/core",
+  "name": "@catetin/core",
   "version": "0.1.0",
-  "description": "Pure domain logic for SpendSense: transfer matching, categorizer, subscription detection.",
+  "description": "Pure domain logic for Catetin: ledger, categorizer, notification parser, transfer matching, subscription detection.",
   "type": "module",
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"{src,tests}/**/*.ts\"",
+    "format": "prettier --write \"{src,tests}/**/*.ts\""
   },
   "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.7.0",
+    "@typescript-eslint/parser": "^7.7.0",
+    "eslint": "^8.57.0",
+    "prettier": "^3.2.5",
     "typescript": "^5.4.0",
     "vitest": "^1.6.0"
   }

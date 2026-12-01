@@ -1,0 +1,28 @@
+# Spin up PostgreSQL for the backend with one command:
+#   docker compose up -d
+# Then in backend/: npm run prisma:migrate && npm run start:dev
+#
+# This runs only the database. The API runs on your machine during development
+# so hot-reload is fast. A production image for the API is in backend/Dockerfile.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: catetin-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: catetin
+    ports:
+      - "5432:5432"
+    volumes:
+      - catetin_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d catetin"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  catetin_pgdata:
