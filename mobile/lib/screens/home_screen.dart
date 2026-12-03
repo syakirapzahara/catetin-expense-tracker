@@ -4,6 +4,7 @@ import "../models/category.dart";
 import "../widgets/spending_donut.dart";
 import "../utils/money.dart";
 import "../data/transaction_repository.dart";
+import "review_screen.dart";
 
 // Home: this month's donut, a "needs review" nudge, and the transaction list.
 // Reads everything through a TransactionRepository, so swapping the in-memory
@@ -94,7 +95,15 @@ class _HomeScreenState extends State<HomeScreen> {
         title: Text("$count transaksi perlu kategori"),
         subtitle: Text(rupiah(total)),
         trailing: const Icon(Icons.chevron_right),
-        onTap: () {}, // open review queue (later)
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ReviewScreen(repo: widget.repo),
+            ),
+          );
+          _load(); // refresh home after user confirms/deletes in Review
+        },
       ),
     );
   }

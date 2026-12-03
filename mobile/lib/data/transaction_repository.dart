@@ -9,15 +9,44 @@ import "../models/transaction.dart";
 
 abstract class TransactionRepository {
   Future<List<Transaction>> all();
+
+  /// Alias for [all]; used by Review screen to get the full list for filtering.
+  Future<List<Transaction>> listAll() => all();
+
   Future<void> add(Transaction tx);
   Future<void> update(Transaction tx);
   Future<void> delete(String id);
+
+  /// Mark a transaction as reviewed and set (or keep) its category.
+  Future<void> confirmCategory(String id, String? categoryKey) async {
+    final list = await all();
+    final tx = list.firstWhere((t) => t.id == id);
+    await update(_withCategory(tx, categoryKey));
+  }
 
   /// Real spending only: out-expenses, excluding transfers and income.
   Future<int> totalSpending();
 
   /// Transactions the system could not categorize (the review queue).
   Future<List<Transaction>> needingReview();
+}
+
+/// Copy a Transaction with updated category and needsReview cleared.
+Transaction _withCategory(Transaction tx, String? categoryKey) {
+  return Transaction(
+    id: tx.id,
+    accountId: tx.accountId,
+    amount: tx.amount,
+    currency: tx.currency,
+    direction: tx.direction,
+    type: tx.type,
+    merchantRaw: tx.merchantRaw,
+    categoryKey: categoryKey,
+    note: tx.note,
+    occurredAt: tx.occurredAt,
+    confidence: 1.0,       // confirmed by user = full confidence
+    needsReview: false,    // leaves the review queue
+  );
 }
 
 /// Default in-memory implementation. Good enough to build and demo the UI
