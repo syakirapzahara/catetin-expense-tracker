@@ -1,6 +1,7 @@
 import "package:flutter/material.dart";
 import "models/transaction.dart";
 import "screens/home_screen.dart";
+import "data/transaction_repository.dart";
 
 void main() => runApp(const CatetinApp());
 
@@ -16,7 +17,7 @@ class CatetinApp extends StatelessWidget {
         colorSchemeSeed: const Color(0xFF42A5F5),
         useMaterial3: true,
       ),
-      home: HomeScreen(transactions: _sampleData),
+      home: HomeScreen(repo: InMemoryTransactionRepository(_sampleData)),
     );
   }
 }
