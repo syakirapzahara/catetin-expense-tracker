@@ -1,65 +1,48 @@
 import "../models/transaction.dart";
 
-// Repository: the one place the UI talks to for transactions. Today it holds an
-// in-memory list; swapping to SQLite (Drift) later changes only this file, not
-// the screens. Screens depend on this interface, never on the database.
-//
-// This mirrors the core ledger rules (packages/core/src/ledger.ts): add rejects
-// non-positive amounts and duplicate ids; totals exclude transfers and income.
-
+/// Repository: the single storage boundary the UI & state talk to.
+/// Swapping from [InMemoryTransactionRepository] to Drift (SQLite) later
+/// changes only this layer, not any screen.
 abstract class TransactionRepository {
   Future<List<Transaction>> all();
-
-  /// Alias for [all]; used by Review screen to get the full list for filtering.
   Future<List<Transaction>> listAll() => all();
 
   Future<void> add(Transaction tx);
   Future<void> update(Transaction tx);
   Future<void> delete(String id);
+  Future<void> clearAll();
 
-  /// Mark a transaction as reviewed and set (or keep) its category.
   Future<void> confirmCategory(String id, String? categoryKey) async {
     final list = await all();
     final tx = list.firstWhere((t) => t.id == id);
-    await update(_withCategory(tx, categoryKey));
+    await update(
+      tx.copyWith(
+        categoryKey: categoryKey,
+        confidence: 1.0,
+        needsReview: false,
+      ),
+    );
   }
 
-  /// Real spending only: out-expenses, excluding transfers and income.
   Future<int> totalSpending();
-
-  /// Transactions the system could not categorize (the review queue).
   Future<List<Transaction>> needingReview();
 }
 
-/// Copy a Transaction with updated category and needsReview cleared.
-Transaction _withCategory(Transaction tx, String? categoryKey) {
-  return Transaction(
-    id: tx.id,
-    accountId: tx.accountId,
-    amount: tx.amount,
-    currency: tx.currency,
-    direction: tx.direction,
-    type: tx.type,
-    merchantRaw: tx.merchantRaw,
-    categoryKey: categoryKey,
-    note: tx.note,
-    occurredAt: tx.occurredAt,
-    confidence: 1.0,       // confirmed by user = full confidence
-    needsReview: false,    // leaves the review queue
-  );
-}
-
-/// Default in-memory implementation. Good enough to build and demo the UI
-/// before the SQLite layer is wired in.
-class InMemoryTransactionRepository implements TransactionRepository {
+/// Default in-memory implementation backed by a clean list.
+/// Mirrors core ledger invariants: rejects non-positive amounts & duplicate ids;
+/// totals strictly exclude transfers and income.
+class InMemoryTransactionRepository extends TransactionRepository {
   final List<Transaction> _items;
 
   InMemoryTransactionRepository([List<Transaction>? seed])
       : _items = List.of(seed ?? const []);
 
   @override
-  Future<List<Transaction>> all() async =>
-      List.unmodifiable(_items..sort((a, b) => b.occurredAt.compareTo(a.occurredAt)));
+  Future<List<Transaction>> all() async {
+    final sorted = List<Transaction>.of(_items)
+      ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    return List.unmodifiable(sorted);
+  }
 
   @override
   Future<void> add(Transaction tx) async {
@@ -86,6 +69,11 @@ class InMemoryTransactionRepository implements TransactionRepository {
     if (_items.length == before) {
       throw StateError("transaction not found: $id");
     }
+  }
+
+  @override
+  Future<void> clearAll() async {
+    _items.clear();
   }
 
   @override

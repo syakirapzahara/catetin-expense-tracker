@@ -9,11 +9,10 @@ import "package:flutter/services.dart";
 // iOS Shortcut path would use. Everything downstream (parse -> categorize ->
 // store) is shared, platform-agnostic code.
 //
-// iOS has no equivalent: Apple forbids reading other apps' notifications. On iOS
-// this stream simply never emits; the app relies on Shortcuts / manual entry.
+// On non-Android platforms or unit/widget tests where the native channel is not
+// registered, MissingPluginException is caught gracefully so the app stays responsive.
 
 class NotificationCapture {
-  // Must match the channel name used in the Kotlin side (MainActivity).
   static const _events = EventChannel("catetin/notifications");
   static const _control = MethodChannel("catetin/notifications/control");
 
@@ -21,18 +20,36 @@ class NotificationCapture {
 
   /// Start listening. [onText] receives the raw notification text for parsing.
   void start(void Function(String rawText) onText) {
-    _sub = _events.receiveBroadcastStream().listen((event) {
-      if (event is String && event.isNotEmpty) {
-        onText(event);
-      } else if (event is Map && event["text"] is String) {
-        onText(event["text"] as String);
-      }
-    });
+    try {
+      _sub = _events.receiveBroadcastStream().listen(
+        (event) {
+          if (event is String && event.isNotEmpty) {
+            onText(event);
+          } else if (event is Map && event["text"] is String) {
+            onText(event["text"] as String);
+          }
+        },
+        onError: (_) {
+          // Ignore channel unavailability on non-Android platforms / tests.
+        },
+      );
+    } on MissingPluginException {
+      // No native channel wired on this platform.
+    } on PlatformException {
+      // Ignore platform channel errors on startup.
+    }
   }
 
   Future<void> stop() async {
-    await _sub?.cancel();
-    _sub = null;
+    try {
+      await _sub?.cancel();
+    } on MissingPluginException {
+      // Ignore when tearing down on non-Android platforms / tests.
+    } on PlatformException {
+      // Ignore cancel errors.
+    } finally {
+      _sub = null;
+    }
   }
 
   /// True if the user granted Notification Access (Android only).
@@ -40,18 +57,22 @@ class NotificationCapture {
     try {
       final granted = await _control.invokeMethod<bool>("hasPermission");
       return granted ?? false;
+    } on MissingPluginException {
+      return false;
     } on PlatformException {
-      return false; // not Android, or channel not wired
+      return false;
     }
   }
 
   /// Opens the Android "Notification access" settings screen so the user can
-  /// grant permission. No-op on iOS.
+  /// grant permission. No-op on iOS / tests.
   Future<void> openPermissionSettings() async {
     try {
       await _control.invokeMethod("openSettings");
+    } on MissingPluginException {
+      // Ignore on platforms without this capability.
     } on PlatformException {
-      // ignore on platforms without this capability
+      // Ignore on platforms without this capability.
     }
   }
 }

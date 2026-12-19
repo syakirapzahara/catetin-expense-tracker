@@ -1,0 +1,281 @@
+import "../models/transaction.dart";
+import "../models/wallet_account.dart";
+
+/// Realistic Indonesian sample data aligned with the Figma prototype,
+/// anchored relative to [DateTime.now] so the current month always looks alive
+/// (including a couple of prior months for "Bulan ini vs bulan lalu" &
+/// Netflix recurring subscription detection).
+List<WalletAccount> initialSampleWallets() => const [
+      WalletAccount(
+        id: "w_bca",
+        name: "BCA",
+        kind: WalletKind.bank,
+        lastDigits: "4829",
+        isOwnWallet: true,
+      ),
+      WalletAccount(
+        id: "w_gopay",
+        name: "GoPay",
+        kind: WalletKind.ewallet,
+        lastDigits: "0812",
+        isOwnWallet: true,
+      ),
+      WalletAccount(
+        id: "w_ovo",
+        name: "OVO",
+        kind: WalletKind.ewallet,
+        lastDigits: "0812",
+        isOwnWallet: true,
+      ),
+    ];
+
+List<Transaction> initialSampleTransactions() {
+  final now = DateTime.now();
+  final y = now.year;
+  final m = now.month;
+  final d = now.day;
+
+  DateTime atDay(int monthOffset, int day, int hour, int minute) {
+    final targetMonth = DateTime(y, m + monthOffset, 1);
+    final maxDay = DateTime(targetMonth.year, targetMonth.month + 1, 0).day;
+    return DateTime(
+      targetMonth.year,
+      targetMonth.month,
+      day.clamp(1, maxDay),
+      hour,
+      minute,
+    );
+  }
+
+  final today = d;
+  final yesterday = (d - 1).clamp(1, 28);
+  final earlier = (d - 3).clamp(1, 28);
+  const week1 = 2;
+  final week2 = 9.clamp(1, today);
+
+  return [
+    // --- Current month ---
+    Transaction(
+      id: "tx_1",
+      accountId: "GoPay",
+      amount: 45000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "GoFood",
+      categoryKey: "food",
+      occurredAt: atDay(0, today, 12, 40),
+      source: TxSource.notification,
+      confidence: 0.98,
+    ),
+    Transaction(
+      id: "tx_2",
+      accountId: "BCA → GoPay",
+      amount: 100000,
+      direction: Direction.outflow,
+      type: TxType.transfer,
+      merchantRaw: "Top up GoPay",
+      categoryKey: "transfer",
+      occurredAt: atDay(0, today, 12, 31),
+      source: TxSource.notification,
+      confidence: 0.99,
+      transferGroupId: "trf_seed_1",
+    ),
+    Transaction(
+      id: "tx_3",
+      accountId: "BCA",
+      amount: 38500,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Indomaret",
+      categoryKey: "uncategorized",
+      occurredAt: atDay(0, today, 9, 15),
+      source: TxSource.notification,
+      confidence: 0.54,
+      needsReview: true,
+    ),
+    Transaction(
+      id: "tx_4",
+      accountId: "GoPay",
+      amount: 22000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Gojek",
+      categoryKey: "transport",
+      occurredAt: atDay(0, yesterday, 19, 02),
+      source: TxSource.notification,
+      confidence: 0.96,
+    ),
+    Transaction(
+      id: "tx_5",
+      accountId: "BCA",
+      amount: 8500000,
+      direction: Direction.inflow,
+      type: TxType.income,
+      merchantRaw: "Gaji Bulanan",
+      categoryKey: "income",
+      occurredAt: atDay(0, 1, 8, 0),
+      source: TxSource.notification,
+      confidence: 1.0,
+    ),
+    Transaction(
+      id: "tx_6",
+      accountId: "BCA",
+      amount: 120000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Tokopedia",
+      categoryKey: "shopping",
+      occurredAt: atDay(0, yesterday, 11, 20),
+      source: TxSource.notification,
+      confidence: 0.62,
+      needsReview: true,
+    ),
+    Transaction(
+      id: "tx_7",
+      accountId: "OVO",
+      amount: 61500,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Kopi & teman",
+      categoryKey: "food",
+      occurredAt: atDay(0, yesterday, 10, 0),
+      source: TxSource.notification,
+      confidence: 0.59,
+      needsReview: true,
+    ),
+    Transaction(
+      id: "tx_8",
+      accountId: "GoPay",
+      amount: 375000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Makan & jajan",
+      categoryKey: "food",
+      occurredAt: atDay(0, week2, 13, 15),
+      source: TxSource.notification,
+      confidence: 0.95,
+    ),
+    Transaction(
+      id: "tx_9",
+      accountId: "GoPay",
+      amount: 238000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Grab & MRT",
+      categoryKey: "transport",
+      occurredAt: atDay(0, earlier, 17, 45),
+      source: TxSource.notification,
+      confidence: 0.95,
+    ),
+    Transaction(
+      id: "tx_10",
+      accountId: "BCA",
+      amount: 200000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Uniqlo",
+      categoryKey: "shopping",
+      occurredAt: atDay(0, week1, 16, 10),
+      source: TxSource.notification,
+      confidence: 0.96,
+    ),
+    Transaction(
+      id: "tx_11",
+      accountId: "BCA",
+      amount: 140000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Internet rumah",
+      categoryKey: "bills",
+      occurredAt: atDay(0, 1, 7, 30),
+      source: TxSource.notification,
+      confidence: 1.0,
+    ),
+    Transaction(
+      id: "tx_sub_0",
+      accountId: "BCA",
+      amount: 54000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Netflix",
+      categoryKey: "entertainment",
+      occurredAt: atDay(0, 5.clamp(1, today), 9, 0),
+      source: TxSource.notification,
+      confidence: 0.98,
+    ),
+
+    // --- Previous months (powers MoM comparison + subscription detector) ---
+    Transaction(
+      id: "tx_prev_1",
+      accountId: "GoPay",
+      amount: 410000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "GoFood",
+      categoryKey: "food",
+      occurredAt: atDay(-1, 14, 12, 30),
+      source: TxSource.notification,
+      confidence: 0.96,
+    ),
+    Transaction(
+      id: "tx_prev_2",
+      accountId: "GoPay",
+      amount: 215000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Gojek",
+      categoryKey: "transport",
+      occurredAt: atDay(-1, 11, 18, 20),
+      source: TxSource.notification,
+      confidence: 0.95,
+    ),
+    Transaction(
+      id: "tx_prev_3",
+      accountId: "BCA",
+      amount: 140000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Internet rumah",
+      categoryKey: "bills",
+      occurredAt: atDay(-1, 1, 7, 30),
+      source: TxSource.notification,
+      confidence: 1.0,
+    ),
+    Transaction(
+      id: "tx_sub_1",
+      accountId: "BCA",
+      amount: 54000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Netflix",
+      categoryKey: "entertainment",
+      occurredAt: atDay(-1, 5, 9, 0),
+      source: TxSource.notification,
+      confidence: 0.98,
+    ),
+    Transaction(
+      id: "tx_sub_2",
+      accountId: "BCA",
+      amount: 54000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Netflix",
+      categoryKey: "entertainment",
+      occurredAt: atDay(-2, 5, 9, 0),
+      source: TxSource.notification,
+      confidence: 0.98,
+    ),
+    Transaction(
+      id: "tx_bills_2",
+      accountId: "BCA",
+      amount: 140000,
+      direction: Direction.outflow,
+      type: TxType.expense,
+      merchantRaw: "Internet rumah",
+      categoryKey: "bills",
+      occurredAt: atDay(-2, 1, 7, 30),
+      source: TxSource.notification,
+      confidence: 1.0,
+    ),
+  ];
+}
