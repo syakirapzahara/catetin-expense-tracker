@@ -6,6 +6,7 @@ import "data/transaction_repository.dart";
 import "screens/app_shell.dart";
 import "state/catetin_state.dart";
 import "theme/catetin_theme.dart";
+import "widgets/mobile_demo_frame.dart";
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -33,6 +34,8 @@ class CatetinApp extends StatelessWidget {
             theme: CatetinTheme.light(),
             darkTheme: CatetinTheme.dark(),
             themeMode: state.darkMode ? ThemeMode.dark : ThemeMode.light,
+            builder: (context, child) =>
+                MobileDemoFrame(child: child ?? const SizedBox.shrink()),
             home: const CatetinShell(),
           );
         },

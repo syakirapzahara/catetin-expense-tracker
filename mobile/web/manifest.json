@@ -1,11 +1,11 @@
 {
-    "name": "catetin",
-    "short_name": "catetin",
+    "name": "Catetin — Expense Tracker",
+    "short_name": "Catetin",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F9FAF5",
+    "theme_color": "#456954",
+    "description": "Pencatat pengeluaran semi-otomatis. Tanpa hitung transfer, catatan kecil, total yang jujur.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

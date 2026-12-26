@@ -1,4 +1,5 @@
 import "dart:async";
+import "package:flutter/foundation.dart";
 import "package:flutter/services.dart";
 
 // Android capture layer (the Android "door" from our one-code-two-doors design).
@@ -20,6 +21,7 @@ class NotificationCapture {
 
   /// Start listening. [onText] receives the raw notification text for parsing.
   void start(void Function(String rawText) onText) {
+    if (kIsWeb) return;
     try {
       _sub = _events.receiveBroadcastStream().listen(
         (event) {
@@ -54,6 +56,7 @@ class NotificationCapture {
 
   /// True if the user granted Notification Access (Android only).
   Future<bool> hasPermission() async {
+    if (kIsWeb) return false;
     try {
       final granted = await _control.invokeMethod<bool>("hasPermission");
       return granted ?? false;
@@ -65,8 +68,9 @@ class NotificationCapture {
   }
 
   /// Opens the Android "Notification access" settings screen so the user can
-  /// grant permission. No-op on iOS / tests.
+  /// grant permission. No-op on iOS / Web / tests.
   Future<void> openPermissionSettings() async {
+    if (kIsWeb) return;
     try {
       await _control.invokeMethod("openSettings");
     } on MissingPluginException {
