@@ -1,12 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
-  <rect x="4" y="4" width="120" height="120" rx="34" fill="#F0F3E8" stroke="#456954" stroke-width="4"/>
-  <g transform="translate(10, 9) scale(0.9)">
-    <path d="M22 48 20 17l27 17c9-3 17-3 26 0l27-17-2 31c21 43-3 55-38 55S1 91 22 48Z" fill="#E6CBA1" stroke="#456954" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/>
-    <path d="m29 30 3 17 11-9m48-8-3 17-11-9" fill="#E9A18C"/>
-    <ellipse cx="32" cy="76" rx="8" ry="4" fill="#E9A18C"/>
-    <ellipse cx="88" cy="76" rx="8" ry="4" fill="#E9A18C"/>
-    <path d="M37 63v5m46-5v5M51 78q9 9 18 0" stroke="#456954" stroke-width="4" stroke-linecap="round"/>
-    <path d="M57 73h6l-3 4Z" fill="#456954"/>
-    <path d="m13 67 12 3M11 80l13-2m83-11-12 3m14 10-13-2" stroke="#456954" stroke-width="3" stroke-linecap="round"/>
-  </g>
+  <!-- Rich Sage squircle backdrop (pops on both light & dark browser tabs) -->
+  <rect x="4" y="4" width="120" height="120" rx="34" fill="#456954"/>
+
+  <!-- Subtle soft highlight arc at top -->
+  <rect x="7" y="7" width="114" height="114" rx="31" stroke="#628C73" stroke-width="2" opacity="0.5"/>
+
+  <!-- Cute golden coin peeking out the top of the wallet -->
+  <circle cx="56" cy="40" r="19" fill="#F3CE7A" stroke="#D49D3D" stroke-width="3.2"/>
+  <circle cx="56" cy="40" r="12.5" stroke="#DFAC4D" stroke-width="2" stroke-dasharray="4 3"/>
+  <!-- Little sparkle on coin -->
+  <path d="M84 22l2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#F7DF9E"/>
+
+  <!-- Wallet back flap -->
+  <rect x="22" y="43" width="78" height="22" rx="11" fill="#E3D7BE"/>
+
+  <!-- Plump warm cream wallet body -->
+  <rect x="20" y="47" width="84" height="58" rx="18" fill="#FAF6EB" stroke="#2D4838" stroke-width="3.5"/>
+
+  <!-- Soft stitching accent along top -->
+  <line x1="33" y1="55" x2="86" y2="55" stroke="#D5DEC8" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="5 5"/>
+
+  <!-- Cozy terracotta wallet clasp strap on right -->
+  <rect x="77" y="65" width="31" height="22" rx="11" fill="#E7A47E" stroke="#2D4838" stroke-width="3.2"/>
+  <circle cx="88" cy="76" r="4.2" fill="#FAF6EB"/>
+
+  <!-- Cute kawaii face on the wallet -->
+  <ellipse cx="36" cy="83" rx="5.5" ry="3.2" fill="#F0B19E" opacity="0.85"/>
+  <ellipse cx="64" cy="83" rx="5.5" ry="3.2" fill="#F0B19E" opacity="0.85"/>
+  <path d="M40 73v5M60 73v5" stroke="#344F3E" stroke-width="4.2" stroke-linecap="round"/>
+  <path d="M45.5 82.5q4.5 5 9 0" stroke="#344F3E" stroke-width="3.6" stroke-linecap="round"/>
 </svg>
